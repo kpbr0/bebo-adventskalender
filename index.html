@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Bebo-Adventskalender</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
-<link rel="apple-touch-icon" href="img/baum.jpg">
+<link rel="apple-touch-icon" href="baum.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
   body {
-    background: var(--bg) url("img/hintergrund.jpg") center / cover fixed no-repeat;
+    background: var(--bg) url("hintergrund.jpg") center / cover fixed no-repeat;
     color: var(--gold-soft);
     font-family: "Cormorant Garamond", Georgia, serif;
     font-size: 18px;
@@ -144,7 +144,7 @@
   /* ---------- Türchen-Ansicht ---------- */
   #day {
     position: fixed; inset: 0; z-index: 40;
-    background: var(--bg) url("img/hintergrund.jpg") center / cover no-repeat;
+    background: var(--bg) url("hintergrund.jpg") center / cover no-repeat;
     overflow-y: auto; -webkit-overflow-scrolling: touch;
     opacity: 0; pointer-events: none; transition: opacity .35s ease;
   }
@@ -208,7 +208,7 @@
 
 <!-- Startbildschirm -->
 <section id="start" aria-label="Begrüßung">
-  <img src="img/erster-advent.jpg" alt="Einen wunderschönen und gesegneten Ersten Advent – Grußkarte von Rafaela, Romano und den drei Bebos Akira, Luna und Lani">
+  <img src="erster-advent.jpg" alt="Einen wunderschönen und gesegneten Ersten Advent – Grußkarte von Rafaela, Romano und den drei Bebos Akira, Luna und Lani">
   <div class="go-wrap"><button class="btn" id="goBtn">Zum Adventskalender 🎁</button></div>
 </section>
 
@@ -220,7 +220,7 @@
       <div class="rule">✦</div>
       <h1>24 kleine <em>Weihnachtswunder</em></h1>
       <p class="sub">mit Akira, Luna &amp; Lani</p>
-      <img class="hero" src="img/baum.jpg" alt="Weihnachtsbaum">
+      <img class="hero" src="baum.jpg" alt="Weihnachtsbaum">
       <p class="tagline">Jeden Tag ein kleines Stück Glück.</p>
       <p class="status" id="status"></p>
     </header>
@@ -289,7 +289,7 @@ const DAYS = [
 ];
 const GREEN = [6, 13, 20];
 const GOLD = [24];
-const img = n => `img/tag${String(n).padStart(2, "0")}.jpg`;
+const img = n => `tag${String(n).padStart(2, "0")}.jpg`;
 
 // Speicher (falls blockiert, funktioniert alles trotzdem)
 const store = {
