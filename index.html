@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bebo-Advent">
+<meta name="robots" content="noindex, nofollow">
+<title>Bebo-Adventskalender</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+<link rel="apple-touch-icon" href="img/baum.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #2a0f12;
+    --wine: #7a1f2b;
+    --wine-dark: #5c1520;
+    --green: #1f4a3a;
+    --green-dark: #163628;
+    --gold: #d9b26a;
+    --gold-soft: #f0d9a8;
+    --cream: #fbf3e4;
+    --ink: #5a1a22;
+    --muted: #8a5a4a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg) url("img/hintergrund.jpg") center / cover fixed no-repeat;
+    color: var(--gold-soft);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 18px;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+  button { font: inherit; cursor: pointer; }
+
+  /* ---------- Startbildschirm ---------- */
+  #start {
+    position: fixed; inset: 0; z-index: 50;
+    background: #1a0806;
+    display: flex; flex-direction: column; align-items: center;
+    overflow-y: auto;
+    transition: opacity .6s ease;
+  }
+  #start.hidden { opacity: 0; pointer-events: none; }
+  #start img { width: 100%; max-width: 520px; display: block; }
+  #start .go-wrap {
+    position: sticky; bottom: 0; width: 100%; max-width: 520px;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgba(26,8,6,.95) 55%, rgba(26,8,6,0));
+    display: flex; justify-content: center;
+  }
+
+  .btn {
+    border: 1px solid var(--gold);
+    background: linear-gradient(180deg, #8b2533, var(--wine-dark));
+    color: var(--gold-soft);
+    padding: 12px 28px; border-radius: 999px;
+    font-size: 19px; font-weight: 600; letter-spacing: .02em;
+    box-shadow: 0 4px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,220,170,.25);
+  }
+  .btn:active { transform: scale(.97); }
+
+  /* ---------- Kalender ---------- */
+  main {
+    max-width: 520px; margin: 0 auto;
+    padding: calc(22px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .frame {
+    border: 1px solid rgba(217,178,106,.45);
+    border-radius: 14px;
+    padding: 22px 16px 20px;
+    background: rgba(42,12,16,.55);
+    backdrop-filter: blur(2px);
+    position: relative;
+  }
+  .frame::before, .frame::after {
+    content: "✦"; position: absolute; color: var(--gold); font-size: 12px;
+  }
+  .frame::before { top: 8px; left: 10px; }
+  .frame::after { top: 8px; right: 10px; }
+
+  header { text-align: center; }
+  .kicker { letter-spacing: .35em; font-size: 12px; color: var(--gold); margin: 0; }
+  .rule { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--gold); margin: 8px 0 6px; }
+  .rule::before, .rule::after { content: ""; height: 1px; width: 70px; background: linear-gradient(90deg, transparent, var(--gold)); }
+  .rule::after { transform: scaleX(-1); }
+  h1 { margin: 0; font-weight: 600; line-height: 1.05; font-size: clamp(34px, 10vw, 46px); color: #fff4e0; }
+  h1 em { display: block; color: var(--gold-soft); font-weight: 500; }
+  .sub { margin: 6px 0 14px; color: #fff0dc; font-size: 19px; }
+  .hero {
+    width: 46%; max-width: 200px; aspect-ratio: 1 / 1; object-fit: cover;
+    border: 2px solid var(--gold); border-radius: 4px;
+    box-shadow: 0 6px 22px rgba(0,0,0,.5);
+  }
+  .tagline { font-style: italic; color: var(--gold-soft); margin: 12px 0 16px; font-size: 18px; }
+  .status { font-size: 16px; color: #f3dcc0; margin: -6px 0 14px; min-height: 1.2em; }
+
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 10px; }
+  .door {
+    position: relative; aspect-ratio: 1.35 / 1;
+    border: 1px solid var(--gold); border-radius: 6px;
+    background: linear-gradient(180deg, #8d2635, var(--wine-dark));
+    color: #fff3df; font-size: clamp(22px, 7vw, 30px); font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,220,170,.25);
+    padding: 0; overflow: visible;
+    transition: transform .15s ease;
+  }
+  .door::before { /* kleine Schleife */
+    content: "🎀"; position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+    font-size: 15px; filter: sepia(1) saturate(2.5) hue-rotate(-12deg) brightness(1.05);
+  }
+  .door.green { background: linear-gradient(180deg, #2b6150, var(--green-dark)); }
+  .door.gold  { background: linear-gradient(180deg, #c99a4e, #8e6528); }
+  .door:active { transform: scale(.95); }
+  .door.locked { opacity: .78; }
+  .door.locked .num::after { content: " 🔒"; font-size: .45em; vertical-align: middle; opacity: .7; }
+  .door.opened {
+    background-size: cover; background-position: center;
+    text-shadow: 0 1px 6px rgba(0,0,0,.9);
+  }
+  .door.opened .num { background: rgba(42,12,16,.45); padding: 0 6px; border-radius: 4px; }
+  .door.today { animation: glow 2s ease-in-out infinite; }
+  @keyframes glow {
+    0%,100% { box-shadow: 0 0 0 0 rgba(240,217,168,.0), 0 3px 10px rgba(0,0,0,.4); }
+    50%     { box-shadow: 0 0 16px 3px rgba(240,217,168,.65), 0 3px 10px rgba(0,0,0,.4); }
+  }
+  .door.shake { animation: shake .4s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); } 20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); }
+  }
+
+  footer { text-align: center; margin-top: 18px; font-size: 15px; color: #f0dcc4; }
+  footer .italic { font-style: italic; color: var(--gold-soft); }
+  .linkbtn { background: none; border: none; color: var(--gold); text-decoration: underline; font-size: 15px; margin-top: 10px; padding: 6px; }
+
+  /* ---------- Türchen-Ansicht ---------- */
+  #day {
+    position: fixed; inset: 0; z-index: 40;
+    background: var(--bg) url("img/hintergrund.jpg") center / cover no-repeat;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    opacity: 0; pointer-events: none; transition: opacity .35s ease;
+  }
+  #day.show { opacity: 1; pointer-events: auto; }
+  #day .inner {
+    max-width: 520px; margin: 0 auto;
+    padding: calc(22px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+    text-align: center;
+  }
+  #day h2 { margin: 2px 0 14px; font-size: clamp(32px, 9vw, 42px); font-weight: 600; color: #fff4e0; line-height: 1.1; }
+  .card {
+    background: var(--cream); border-radius: 10px; border: 1px solid var(--gold);
+    padding: 14px 14px 20px; position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    transform-origin: top center;
+  }
+  #day.show .card { animation: unfold .7s cubic-bezier(.2,.8,.2,1); }
+  @keyframes unfold {
+    from { transform: perspective(900px) rotateX(-70deg); opacity: 0; }
+    to   { transform: perspective(900px) rotateX(0); opacity: 1; }
+  }
+  .card::before { content: "🎀"; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 22px; }
+  .photo-wrap { position: relative; border-radius: 4px; overflow: hidden; background: #3a1a1a; aspect-ratio: 1.1 / 1; }
+  .photo-wrap .blur { position: absolute; inset: -20px; background-size: cover; background-position: center; filter: blur(18px) brightness(.85); }
+  .photo-wrap img { position: relative; width: 100%; height: 100%; object-fit: contain; display: block; }
+  .star { color: var(--gold); margin: 14px 0 6px; }
+  .quote { font-style: italic; font-size: clamp(20px, 5.6vw, 24px); color: var(--ink); line-height: 1.3; margin: 0 6px; }
+  .sig { font-style: italic; font-size: 15px; color: var(--muted); margin-top: 14px; }
+  .nav { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 20px; }
+  .btn.arrow { width: 44px; height: 44px; padding: 0; font-size: 26px; line-height: 1; flex: none; }
+  .btn.small { padding: 9px 18px; font-size: 16px; }
+  .btn.ghost { background: rgba(42,12,16,.6); }
+  .btn[disabled] { opacity: .35; }
+
+  /* ---------- Hinweis ---------- */
+  #toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 60;
+    transform: translate(-50%, 20px); opacity: 0;
+    background: var(--cream); color: var(--ink); border: 1px solid var(--gold);
+    padding: 12px 18px; border-radius: 12px; width: max-content; max-width: calc(100vw - 32px);
+    text-align: center; font-size: 17px; box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    transition: opacity .3s, transform .3s; pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Schneeflocken */
+  .snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .snow span { position: absolute; top: -10px; color: rgba(255,240,220,.7); animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(180deg); } }
+  main { position: relative; z-index: 2; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .snow { display: none; }
+    .door.today, #day.show .card { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow" aria-hidden="true"></div>
+
+<!-- Startbildschirm -->
+<section id="start" aria-label="Begrüßung">
+  <img src="img/erster-advent.jpg" alt="Einen wunderschönen und gesegneten Ersten Advent – Grußkarte von Rafaela, Romano und den drei Bebos Akira, Luna und Lani">
+  <div class="go-wrap"><button class="btn" id="goBtn">Zum Adventskalender 🎁</button></div>
+</section>
+
+<!-- Kalender -->
+<main>
+  <div class="frame">
+    <header>
+      <p class="kicker">ADVENT 2026</p>
+      <div class="rule">✦</div>
+      <h1>24 kleine <em>Weihnachtswunder</em></h1>
+      <p class="sub">mit Akira, Luna &amp; Lani</p>
+      <img class="hero" src="img/baum.jpg" alt="Weihnachtsbaum">
+      <p class="tagline">Jeden Tag ein kleines Stück Glück.</p>
+      <p class="status" id="status"></p>
+    </header>
+
+    <div class="grid" id="grid"></div>
+
+    <footer>
+      <div class="rule">✦</div>
+      <div>24 Tage · 24 Herzensbotschaften · 3 Bebos</div>
+      <div class="italic">Mit Liebe verschenkt</div>
+      <button class="linkbtn" id="greetBtn">Begrüßung nochmal ansehen</button>
+    </footer>
+  </div>
+</main>
+
+<!-- Türchen-Ansicht -->
+<section id="day" aria-live="polite" aria-hidden="true">
+  <div class="inner">
+    <p class="kicker" id="dayDate"></p>
+    <div class="rule">✦</div>
+    <h2 id="dayTitle"></h2>
+    <div class="card">
+      <div class="photo-wrap"><div class="blur" id="dayBlur"></div><img id="dayImg" alt=""></div>
+      <div class="star">✦</div>
+      <p class="quote" id="dayQuote"></p>
+      <div class="sig">Mit Liebe von den Bebos 🐾</div>
+    </div>
+    <div class="nav">
+      <button class="btn small ghost arrow" id="prevBtn" aria-label="Vorheriges Türchen">‹</button>
+      <button class="btn small" id="backBtn">Zurück zu den Türchen</button>
+      <button class="btn small ghost arrow" id="nextBtn" aria-label="Nächstes Türchen">›</button>
+    </div>
+  </div>
+</section>
+
+<div id="toast" role="status"></div>
+
+<script>
+const YEAR = 2026;
+
+const DAYS = [
+  ["Ein kleines Wunder", "Die größten Freuden beginnen oft ganz klein. Möge dieser Advent dein Herz wieder zum Staunen bringen."],
+  ["Gemeinsam wachsen", "Das Leben ist schöner, wenn wir jemanden an unserer Seite haben, mit dem wir die Welt entdecken dürfen."],
+  ["Geborgenheit", "Ein friedlicher Schlaf ist ein kleines Wunder: sich sicher fühlen, loslassen und einfach vertrauen dürfen."],
+  ["Selbstvertrauen", "Trage deinen Wert mit der Gelassenheit einer Katze. Du musst niemandem beweisen, dass du liebenswert bist."],
+  ["Kleine Schätze", "Wer mit offenen Augen durchs Leben geht, findet selbst in einem Haufen Blätter ein Geschenk."],
+  ["Nikolausfreude", "Der Nikolaus braucht keinen großen Sack. Manchmal reicht eine kleine Schüssel voller Glück."],
+  ["Adventsruhe", "Nimm ein wenig von der Ruhe des Advents mit in deine Woche. Nicht jeder Augenblick muss verplant sein."],
+  ["Neugier", "Schau dem Leben mit offenen Augen entgegen. Vielleicht wartet das nächste kleine Wunder direkt vor dir."],
+  ["Mut", "Auch an Tagen, an denen wir nicht ganz auf der Höhe sind, dürfen wir uns liebevoll umsorgt wissen."],
+  ["Lebensfreude", "Lass dir das Spielen, Lachen und Staunen nicht nehmen. Ein fröhliches Herz ist ein Geschenk."],
+  ["Dankbarkeit", "Ein voller Napf, ein warmes Zuhause und liebe Gesellschaft: Oft haben wir schon mehr, als wir denken."],
+  ["Sanftmut", "Manchmal braucht die Welt keine großen Worte, sondern nur eine sanfte Pfote und ein bisschen Liebe."],
+  ["Dritter Advent", "Freude muss nicht laut sein. Manchmal schaut sie ganz leise aus einem kuscheligen Körbchen hervor."],
+  ["Ein neuer Morgen", "Streck dich dem neuen Tag entgegen. Jeder Morgen schenkt dir die Möglichkeit, neu anzufangen."],
+  ["Unvollkommen schön", "Die schönsten Augenblicke sind selten perfekt. Manchmal sind sie sogar ein kleines bisschen albern."],
+  ["Loslassen", "Vertrau darauf, dass Gott auch dann über dich wacht, wenn du zur Ruhe kommst und nicht alles festhältst."],
+  ["Nähe", "Echte Nähe bedeutet, dass wir uns fallen lassen dürfen und jemand da ist, an den wir uns anlehnen können."],
+  ["Liebe", "Liebe ist nicht immer ein großes Versprechen. Manchmal sind es zwei kleine Herzen, die im gleichen Takt zur Ruhe kommen."],
+  ["Stille", "In der Stille des Advents darfst du entdecken, wie viel Frieden in einem ganz gewöhnlichen Augenblick liegt."],
+  ["Vierter Advent", "Vier Lichter leuchten, und das Herz wird still. Möge der Frieden Christi in deinem Zuhause wohnen."],
+  ["Zusammenhalt", "Familie ist der Ort, an dem jeder seinen Platz findet – selbst wenn alle auf dasselbe Sofa wollen."],
+  ["Zuhause", "Das schönste Zuhause ist nicht das vollkommenste, sondern das, in dem man geliebt wird, genau wie man ist."],
+  ["Weihnachtsvorfreude", "Das Fest ist schon ganz nah. Genieße das warme Licht, die vertraute Nähe und all das Gute, das dich umgibt."],
+  ["Weihnachtssegen", "Möge die Geburt Christi dein Herz mit Hoffnung, dein Zuhause mit Frieden und dein Leben mit Liebe erfüllen. Frohe Weihnachten!"],
+];
+const GREEN = [6, 13, 20];
+const GOLD = [24];
+const img = n => `img/tag${String(n).padStart(2, "0")}.jpg`;
+
+// Speicher (falls blockiert, funktioniert alles trotzdem)
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+
+// Vorschau-Modus nur für die Schenkenden: ?vorschau=1 öffnet alle Türchen
+const preview = new URLSearchParams(location.search).has("vorschau");
+
+// Wie viele Türchen sind heute erlaubt?
+function unlockedUntil() {
+  if (preview) return 24;
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+  if (y > YEAR || (y === YEAR && m === 11 && d > 24)) return 24;
+  if (y === YEAR && m === 11) return d;
+  return 0;
+}
+function todayNum() {
+  const now = new Date();
+  return (now.getFullYear() === YEAR && now.getMonth() === 11 && now.getDate() <= 24) ? now.getDate() : 0;
+}
+
+let opened = new Set((preview ? "" : store.get("bebo-opened") || "").split(",").filter(Boolean).map(Number));
+const grid = document.getElementById("grid");
+
+function render() {
+  const max = unlockedUntil(), today = todayNum();
+  grid.innerHTML = "";
+  for (let n = 1; n <= 24; n++) {
+    const b = document.createElement("button");
+    b.className = "door" + (GREEN.includes(n) ? " green" : "") + (GOLD.includes(n) ? " gold" : "");
+    b.innerHTML = `<span class="num">${String(n).padStart(2, "0")}</span>`;
+    b.setAttribute("aria-label", `Türchen ${n}`);
+    if (n > max) b.classList.add("locked");
+    else if (opened.has(n)) { b.classList.add("opened"); b.style.backgroundImage = `url(${img(n)})`; }
+    if (n === today && !opened.has(n)) b.classList.add("today");
+    b.addEventListener("click", () => tryOpen(n, b));
+    grid.appendChild(b);
+  }
+  const status = document.getElementById("status");
+  if (preview) status.textContent = "Vorschau-Modus: alle Türchen offen";
+  else if (max === 0) {
+    const diff = Math.ceil((new Date(YEAR, 11, 1) - new Date(new Date().toDateString())) / 864e5);
+    status.textContent = diff === 1 ? "Morgen öffnet sich das erste Türchen ✨" : `Noch ${diff} Tage bis zum ersten Türchen ✨`;
+  } else if (today) status.textContent = opened.has(today) ? "Bis morgen, wenn das nächste Türchen wartet 🐾" : `Heute wartet Türchen ${today} auf dich ✨`;
+  else status.textContent = "Frohe Weihnachten! 🎄";
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function tryOpen(n, el) {
+  if (n > unlockedUntil()) {
+    el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    toast(`Noch ein bisschen Geduld 🐾 Türchen ${n} öffnet sich am ${n}. Dezember.`);
+    return;
+  }
+  showDay(n);
+}
+
+let current = 0;
+const dayEl = document.getElementById("day");
+function showDay(n, push = true) {
+  current = n;
+  const [title, quote] = DAYS[n - 1];
+  document.getElementById("dayDate").textContent = `${String(n).padStart(2, "0")}. DEZEMBER`;
+  document.getElementById("dayTitle").textContent = title;
+  document.getElementById("dayQuote").textContent = `„${quote}“`;
+  const im = document.getElementById("dayImg");
+  im.src = img(n); im.alt = `Foto zu Türchen ${n}: ${title}`;
+  document.getElementById("dayBlur").style.backgroundImage = `url(${img(n)})`;
+  document.getElementById("prevBtn").disabled = n <= 1;
+  document.getElementById("nextBtn").disabled = n >= unlockedUntil();
+  // Animation neu starten
+  dayEl.classList.remove("show"); void dayEl.offsetWidth;
+  dayEl.classList.add("show"); dayEl.setAttribute("aria-hidden", "false");
+  dayEl.scrollTop = 0;
+  if (!opened.has(n)) { opened.add(n); if (!preview) store.set("bebo-opened", [...opened].join(",")); render(); }
+  if (push) history.pushState({ day: n }, "", `#tag-${n}`);
+  // nächstes Bild vorladen
+  if (n < unlockedUntil()) new Image().src = img(n + 1);
+}
+function closeDay(fromHistory = false) {
+  dayEl.classList.remove("show"); dayEl.setAttribute("aria-hidden", "true");
+  current = 0;
+  if (!fromHistory && location.hash) history.back();
+}
+document.getElementById("backBtn").onclick = () => closeDay();
+document.getElementById("prevBtn").onclick = () => current > 1 && showDay(current - 1, false);
+document.getElementById("nextBtn").onclick = () => current < unlockedUntil() && showDay(current + 1, false);
+window.addEventListener("popstate", () => { if (current) closeDay(true); });
+
+// Wischen links/rechts zwischen geöffneten Tagen
+let sx = null, sy = null;
+dayEl.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+dayEl.addEventListener("touchend", e => {
+  if (sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    if (dx < 0 && current < unlockedUntil()) showDay(current + 1, false);
+    if (dx > 0 && current > 1) showDay(current - 1, false);
+  }
+  sx = null;
+});
+
+// Startbildschirm: beim ersten Besuch zeigen
+const start = document.getElementById("start");
+function hideStart() { start.classList.add("hidden"); if (!preview) store.set("bebo-greeted", "1"); }
+document.getElementById("goBtn").onclick = hideStart;
+document.getElementById("greetBtn").onclick = () => { start.scrollTop = 0; start.classList.remove("hidden"); };
+if (store.get("bebo-greeted") && !preview) start.classList.add("hidden");
+
+// Schnee
+(function () {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const s = document.getElementById("snow");
+  for (let i = 0; i < 22; i++) {
+    const f = document.createElement("span");
+    f.textContent = Math.random() > .5 ? "❄" : "✦";
+    f.style.left = Math.random() * 100 + "%";
+    f.style.fontSize = 6 + Math.random() * 10 + "px";
+    f.style.animationDuration = 9 + Math.random() * 12 + "s";
+    f.style.animationDelay = -Math.random() * 20 + "s";
+    f.style.opacity = .3 + Math.random() * .5;
+    s.appendChild(f);
+  }
+})();
+
+render();
+// Um Mitternacht neu prüfen, falls die Seite offen bleibt
+setInterval(render, 60 * 1000);
+</script>
+</body>
+</html>
